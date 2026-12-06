@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"slices"
+	"strings"
 
 	ticketv1 "github.com/lasthearth/vsservice/gen/ticket/v1"
 	pkgerr "github.com/lasthearth/vsservice/internal/pkg/ierror"
@@ -9,6 +11,7 @@ import (
 	"github.com/lasthearth/vsservice/internal/ticket/internal/ierror"
 	"github.com/lasthearth/vsservice/internal/ticket/internal/model"
 	"go.uber.org/zap"
+	"google.golang.org/grpc/metadata"
 )
 
 const (
@@ -29,6 +32,37 @@ func callerID(ctx context.Context) (string, error) {
 		return "", pkgerr.Unauthenticated("missing user id")
 	}
 	return id, nil
+}
+
+// staffID is the admin a staff call acts for. A person's token acts for its
+// own subject. A service token holding ActAsScope (Pulse, the moderators'
+// panel) must name the moderator in the ActingStaffMetadataKey header, so a
+// reply sent from there is signed by that moderator and not by the app.
+func staffID(ctx context.Context) (string, error) {
+	claims, err := interceptor.GetClaims(ctx)
+	if err != nil || !slices.Contains(strings.Fields(claims.Scope), string(ActAsScope)) {
+		return callerID(ctx)
+	}
+
+	md, _ := metadata.FromIncomingContext(ctx)
+	values := md.Get(ActingStaffMetadataKey)
+	if len(values) != 1 || !validActingStaff(values[0]) {
+		return "", pkgerr.Unauthenticated("acting staff id required")
+	}
+	return values[0], nil
+}
+
+// validActingStaff accepts a Logto user id: short, printable, no spaces.
+func validActingStaff(id string) bool {
+	if id == "" || len(id) > maxActingStaffLen {
+		return false
+	}
+	for _, r := range id {
+		if r <= ' ' || r > '~' {
+			return false
+		}
+	}
+	return true
 }
 
 // CreateTicket implements ticketv1.TicketServiceServer.

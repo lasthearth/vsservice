@@ -6,6 +6,18 @@ import "github.com/lasthearth/vsservice/internal/server/interceptor"
 // role together with the other admin permissions.
 const ManageScope interceptor.Scope = "tickets:manage"
 
+// ActAsScope lets a service token (Pulse) act for a moderator it names in the
+// ActingStaffMetadataKey header. Grant it only to the Pulse machine-to-machine
+// app, together with ManageScope; never to a role people hold.
+const ActAsScope interceptor.Scope = "tickets:act-as"
+
+// ActingStaffMetadataKey carries the moderator's Logto user id. Over REST it
+// is the X-Acting-Staff header.
+const ActingStaffMetadataKey = "x-acting-staff"
+
+// maxActingStaffLen bounds the header before it reaches the database.
+const maxActingStaffLen = 64
+
 // Scope implements interceptor.Scoper. The player methods only need a signed-in
 // caller: ownership is checked on the ticket, and someone else's ticket answers
 // NOT_FOUND.
