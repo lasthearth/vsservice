@@ -18,6 +18,14 @@ import (
 // requestIDHeader is the HTTP spelling of the correlation id.
 const requestIDHeader = "X-Request-Id"
 
+// actingStaffHeader names the moderator a Pulse service token acts for. Only
+// tokens with the tickets:act-as scope are listened to (ticket service,
+// staffID); for anyone else the header is ignored.
+const (
+	actingStaffHeader      = "X-Acting-Staff"
+	actingStaffMetadataKey = "x-acting-staff"
+)
+
 // maxRequestIDHeader rejects an absurd client-supplied id before it reaches a
 // log line or a response header.
 const maxRequestIDHeader = 64
@@ -35,6 +43,9 @@ const maxRequestBodyBytes = 8 << 20
 func forwardRequestIDHeader(key string) (string, bool) {
 	if strings.EqualFold(key, requestIDHeader) {
 		return interceptor.RequestIDMetadataKey, true
+	}
+	if strings.EqualFold(key, actingStaffHeader) {
+		return actingStaffMetadataKey, true
 	}
 	return runtime.DefaultHeaderMatcher(key)
 }

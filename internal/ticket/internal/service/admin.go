@@ -18,7 +18,7 @@ var assigneeScopes = map[ticketv1.AssigneeFilter]model.AssigneeScope{
 
 // AdminListTickets implements ticketv1.TicketServiceServer.
 func (s *Service) AdminListTickets(ctx context.Context, req *ticketv1.AdminListTicketsRequest) (*ticketv1.ListTicketsResponse, error) {
-	staffID, err := callerID(ctx)
+	staffID, err := staffID(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -45,6 +45,10 @@ func (s *Service) AdminListTickets(ctx context.Context, req *ticketv1.AdminListT
 
 // AdminGetTicket implements ticketv1.TicketServiceServer.
 func (s *Service) AdminGetTicket(ctx context.Context, req *ticketv1.AdminGetTicketRequest) (*ticketv1.Ticket, error) {
+	if _, err := staffID(ctx); err != nil {
+		return nil, err
+	}
+
 	t, err := s.repo.Get(ctx, req.GetId())
 	if err != nil {
 		return nil, err
@@ -65,7 +69,7 @@ func (s *Service) AdminGetTicket(ctx context.Context, req *ticketv1.AdminGetTick
 
 // AdminReplyTicket implements ticketv1.TicketServiceServer.
 func (s *Service) AdminReplyTicket(ctx context.Context, req *ticketv1.AdminReplyTicketRequest) (*ticketv1.Ticket, error) {
-	staffID, err := callerID(ctx)
+	staffID, err := staffID(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -89,6 +93,10 @@ func (s *Service) AdminReplyTicket(ctx context.Context, req *ticketv1.AdminReply
 
 // AdminUpdateTicket implements ticketv1.TicketServiceServer.
 func (s *Service) AdminUpdateTicket(ctx context.Context, req *ticketv1.AdminUpdateTicketRequest) (*ticketv1.Ticket, error) {
+	if _, err := staffID(ctx); err != nil {
+		return nil, err
+	}
+
 	now := s.now()
 	updated, err := s.repo.Update(ctx, req.GetId(), func(_ context.Context, t *model.Ticket) (*model.Ticket, error) {
 		if req.Category != nil {
@@ -115,7 +123,7 @@ func (s *Service) AdminUpdateTicket(ctx context.Context, req *ticketv1.AdminUpda
 
 // AdminGetTicketCounters implements ticketv1.TicketServiceServer.
 func (s *Service) AdminGetTicketCounters(ctx context.Context, _ *ticketv1.AdminGetTicketCountersRequest) (*ticketv1.AdminTicketCounters, error) {
-	staffID, err := callerID(ctx)
+	staffID, err := staffID(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -147,7 +155,7 @@ func (s *Service) ListSavedReplies(ctx context.Context, _ *ticketv1.ListSavedRep
 
 // CreateSavedReply implements ticketv1.TicketServiceServer.
 func (s *Service) CreateSavedReply(ctx context.Context, req *ticketv1.CreateSavedReplyRequest) (*ticketv1.SavedReply, error) {
-	staffID, err := callerID(ctx)
+	staffID, err := staffID(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +182,7 @@ func (s *Service) CreateSavedReply(ctx context.Context, req *ticketv1.CreateSave
 
 // UpdateSavedReply implements ticketv1.TicketServiceServer.
 func (s *Service) UpdateSavedReply(ctx context.Context, req *ticketv1.UpdateSavedReplyRequest) (*ticketv1.SavedReply, error) {
-	staffID, err := callerID(ctx)
+	staffID, err := staffID(ctx)
 	if err != nil {
 		return nil, err
 	}

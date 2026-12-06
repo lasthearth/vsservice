@@ -393,3 +393,10 @@ func intField(e observer.LoggedEntry, key string) (int64, bool) {
 	}
 	return 0, false
 }
+
+func TestForwardActingStaffHeader(t *testing.T) {
+	got, ok := forwardRequestIDHeader("X-Acting-Staff")
+	if !ok || got != "x-acting-staff" {
+		t.Fatalf("X-Acting-Staff → %q, %v", got, ok)
+	}
+}
