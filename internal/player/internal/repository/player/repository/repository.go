@@ -136,6 +136,7 @@ func (r *Repository) SearchUsers(
 	filter := bson.M{
 		"$or": []bson.M{
 			{"user_game_name": bson.M{"$regex": escaped, "$options": "i"}},
+			{"user_rp_name": bson.M{"$regex": escaped, "$options": "i"}},
 			{"user_name": bson.M{"$regex": escaped, "$options": "i"}},
 		},
 	}
@@ -143,6 +144,7 @@ func (r *Repository) SearchUsers(
 	proj := options.Find().
 		SetProjection(bson.D{
 			{Key: "user_game_name", Value: 1},
+			{Key: "user_rp_name", Value: 1},
 			{Key: "user_name", Value: 1},
 			{Key: "user_id", Value: 1},
 			{Key: "previous_nickname", Value: 1},

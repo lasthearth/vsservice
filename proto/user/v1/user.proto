@@ -195,6 +195,10 @@ message User {
   string user_name = 4;
   string previous_nickname = 5;
   bool is_online = 6;
+  // Role-play character name, which the player sets in game. Empty until the
+  // player sets it; clients show user_game_name instead. The game name stays
+  // the identity: it keys stats, presence and the nickname-change flow.
+  string user_rp_name = 9;
   // What the player wrote about themselves: plain text, at most 500
   // characters and 8 lines. Empty when there is none or a moderator hid it.
   string about = 7;
@@ -307,6 +311,9 @@ message PlayerListItem {
   string nickname = 2;
   User.Image avatar = 3;
   bool is_online = 4;
+  // Role-play character name, empty until the player sets it in game. The
+  // roster shows it instead of nickname, and falls back to nickname.
+  string user_rp_name = 8;
   // Unset when the game has never recorded the player.
   google.protobuf.Timestamp last_online = 5;
   double hours_played = 6;

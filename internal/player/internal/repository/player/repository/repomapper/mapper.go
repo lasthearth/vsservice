@@ -29,6 +29,7 @@ func (c *MapperImpl) FromPlayer(source model.Player) mongo.Player {
 	dtoPlayer.UserId = source.UserId
 	dtoPlayer.UserName = source.UserName
 	dtoPlayer.UserGameName = source.UserGameName
+	dtoPlayer.UserRpName = source.UserRpName
 	dtoPlayer.Avatar = c.pModelAvatarToPDtoAvatar(source.Avatar)
 	dtoPlayer.IsOnline = source.IsOnline
 	dtoPlayer.About = source.About
@@ -70,6 +71,7 @@ func (c *MapperImpl) ToPlayer(source mongo.Player, context string) model.Player 
 	modelPlayer.UserId = source.UserId
 	modelPlayer.UserName = source.UserName
 	modelPlayer.UserGameName = source.UserGameName
+	modelPlayer.UserRpName = source.UserRpName
 	modelPlayer.Avatar = repository.AvatarWithPrefix(source.Avatar, context)
 	modelPlayer.PreviousNickname = source.PreviousNickname
 	modelPlayer.LastNicknameChangedAt = goverter.TimeToTime(source.LastNicknameChangedAt)

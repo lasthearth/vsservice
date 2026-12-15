@@ -17,6 +17,7 @@ var _ hgv1.HungerGamesServiceServer = (*Service)(nil)
 type Service struct {
 	repo     Repository
 	donateUC *donateuc.AddCoinsUseCase
+	rpNames  RPNameResolver
 	log      logger.Logger
 }
 
@@ -26,6 +27,7 @@ type Opts struct {
 
 	Repo     Repository
 	DonateUC *donateuc.AddCoinsUseCase
+	RPNames  RPNameResolver
 	Logger   logger.Logger
 }
 
@@ -33,6 +35,7 @@ func New(opts Opts) *Service {
 	return &Service{
 		repo:     opts.Repo,
 		donateUC: opts.DonateUC,
+		rpNames:  opts.RPNames,
 		log:      opts.Logger,
 	}
 }

@@ -47,6 +47,9 @@ message LeaderboardEntry {
   int32 kills = 3;
   float hours_played = 5;
   string user_id = 6;
+  // Role-play character name, empty until the player sets it in game. The
+  // site shows it instead of name, and falls back to name.
+  string user_rp_name = 8;
 
   // Last time the player was seen online, if the game has recorded it.
   google.protobuf.Timestamp last_online = 7;

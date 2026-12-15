@@ -48,6 +48,7 @@ func (s *Service) ListEntries(ctx context.Context, req *leaderboardv1.Leaderboar
 	response := lo.Map(entries, func(entry *model.Entry, index int) *leaderboardv1.LeaderboardEntry {
 		out := &leaderboardv1.LeaderboardEntry{
 			Name:        entry.Name,
+			UserRpName:  entry.UserRpName,
 			Deaths:      int32(entry.TotalDeaths),
 			Kills:       int32(entry.TotalKills),
 			HoursPlayed: float32(entry.TotalHours),

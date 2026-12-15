@@ -58,6 +58,7 @@ func (r *Repository) listEntries(
 				{Key: "total_kills", Value: 1},
 				{Key: "last_online", Value: 1},
 				{Key: "user_id", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$player.user_id", 0}}}},
+				{Key: "user_rp_name", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$player.user_rp_name", 0}}}},
 			}},
 		},
 	}
@@ -81,6 +82,7 @@ func (r *Repository) listEntries(
 		return &model.Entry{
 			UserId:      item.UserId,
 			Name:        item.Name,
+			UserRpName:  item.UserRpName,
 			TotalHours:  item.TotalHours,
 			TotalDeaths: item.TotalDeaths,
 			TotalKills:  item.TotalKills,

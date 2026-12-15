@@ -8,6 +8,7 @@ import (
 	"github.com/lasthearth/vsservice/internal/donate/internal/service/sermapper"
 	"github.com/lasthearth/vsservice/internal/donate/internal/usecase"
 	"github.com/lasthearth/vsservice/internal/pkg/logger"
+	"github.com/lasthearth/vsservice/internal/pkg/rpname"
 	"github.com/lasthearth/vsservice/internal/server/interceptor"
 	"go.uber.org/fx"
 )
@@ -37,6 +38,10 @@ var App = fx.Options(
 				fx.As(new(donateuc.WalletRepo)),
 				fx.As(new(usecase.PurchaseRepo)),
 				fx.As(new(usecase.Sequence)),
+			),
+			fx.Annotate(
+				rpname.New,
+				fx.As(new(service.RPNameResolver)),
 			),
 		),
 

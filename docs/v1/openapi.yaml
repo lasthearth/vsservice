@@ -7539,6 +7539,12 @@ components:
             - string
           title: coins
           format: int64
+        user_rp_name:
+          type: string
+          title: user_rp_name
+          description: |-
+            Role-play character name, empty until the player sets it in game.
+             Clients fall back to player_name when this is empty.
       title: AdminGetPlayerBalanceResponse
       additionalProperties: false
     donate.v1.AdminListAllPurchasesRequest:
@@ -7948,6 +7954,12 @@ components:
           type: integer
           title: discount_percent
           format: int32
+        user_rp_name:
+          type: string
+          title: user_rp_name
+          description: |-
+            Role-play character name, empty until the player sets it in game.
+             Clients fall back to player_name when this is empty.
       title: Purchase
       additionalProperties: false
     donate.v1.RefundRequest:
@@ -8178,6 +8190,12 @@ components:
             - string
           title: coins
           format: int64
+        user_rp_name:
+          type: string
+          title: user_rp_name
+          description: |-
+            Role-play character name, empty until the player sets it in game.
+             Clients fall back to player_name when this is empty.
       title: WalletBalance
       additionalProperties: false
     event.v1.CreateEventRequest:
@@ -8779,6 +8797,12 @@ components:
           type: integer
           title: rank
           format: int32
+        user_rp_name:
+          type: string
+          title: user_rp_name
+          description: |-
+            Role-play character name, empty until the player sets it in game.
+             Clients fall back to player_name when this is empty.
       title: LeaderboardEntry
       additionalProperties: false
     hungergames.v1.ListLeaderboardRequest:
@@ -8848,6 +8872,12 @@ components:
           title: kills
           format: int32
           description: Kills scored during the match
+        user_rp_name:
+          type: string
+          title: user_rp_name
+          description: |-
+            Role-play character name, empty until the player sets it in game.
+             Clients fall back to player_name when this is empty.
       title: PlayerMatchResult
       required:
         - player_id
@@ -8935,6 +8965,12 @@ components:
             - string
           title: reward_coins
           format: int64
+        user_rp_name:
+          type: string
+          title: user_rp_name
+          description: |-
+            Role-play character name, empty until the player sets it in game.
+             Clients fall back to player_name when this is empty.
       title: SeasonResultEntry
       additionalProperties: false
       description: SeasonResultEntry is the archived standing of a player at the end of a season.
@@ -9358,6 +9394,12 @@ components:
         user_id:
           type: string
           title: user_id
+        user_rp_name:
+          type: string
+          title: user_rp_name
+          description: |-
+            Role-play character name, empty until the player sets it in game. The
+             site shows it instead of name, and falls back to name.
         last_online:
           title: last_online
           description: Last time the player was seen online, if the game has recorded it.
@@ -13612,6 +13654,12 @@ components:
         is_online:
           type: boolean
           title: is_online
+        user_rp_name:
+          type: string
+          title: user_rp_name
+          description: |-
+            Role-play character name, empty until the player sets it in game. The
+             roster shows it instead of nickname, and falls back to nickname.
         last_online:
           title: last_online
           description: Unset when the game has never recorded the player.
@@ -13699,6 +13747,13 @@ components:
         is_online:
           type: boolean
           title: is_online
+        user_rp_name:
+          type: string
+          title: user_rp_name
+          description: |-
+            Role-play character name, which the player sets in game. Empty until the
+             player sets it; clients show user_game_name instead. The game name stays
+             the identity: it keys stats, presence and the nickname-change flow.
         about:
           type: string
           title: about

@@ -21,9 +21,9 @@ const (
 	windowMonth = 30 * 24 * time.Hour
 )
 
-// nicknameSortKey is the lowercased game name the roster sorts by. It stands in
-// for an aggregation collation, which cannot be limited to the sort alone: see
-// ListPlayers.
+// nicknameSortKey is the lowercased display name the roster sorts by. It stands
+// in for an aggregation collation, which cannot be limited to the sort alone:
+// see ListPlayers.
 const nicknameSortKey = "nickname_key"
 
 // ListPlayers answers the public roster page.
@@ -82,6 +82,7 @@ func (r *Repository) ListPlayers(
 			players = append(players, model.PlayerListItem{
 				UserId:      row.UserId,
 				Nickname:    row.Nickname,
+				UserRpName:  row.UserRpName,
 				Avatar:      AvatarWithPrefix(row.Avatar, prefix),
 				IsOnline:    row.IsOnline,
 				LastOnline:  row.LastOnline,
@@ -141,6 +142,7 @@ type listPlayersTotal struct {
 type listPlayersRow struct {
 	UserId     string      `bson:"user_id"`
 	Nickname   string      `bson:"nickname"`
+	UserRpName string      `bson:"user_rp_name"`
 	Avatar     *dto.Avatar `bson:"avatar"`
 	IsOnline   bool        `bson:"is_online"`
 	LastOnline *time.Time  `bson:"last_online"`
@@ -172,6 +174,7 @@ func buildListPlayersPipeline(
 		pattern := bson.M{"$regex": regexsafe.Escape(filter.Query), "$options": "i"}
 		match["$or"] = bson.A{
 			bson.M{"user_game_name": pattern},
+			bson.M{"user_rp_name": pattern},
 			bson.M{"previous_nickname": pattern},
 		}
 	}
@@ -218,7 +221,7 @@ func buildListPlayersPipeline(
 			{Key: "has_stats", Value: bson.D{{Key: "$gt", Value: bson.A{
 				bson.D{{Key: "$size", Value: "$player_stats"}}, 0,
 			}}}},
-			{Key: nicknameSortKey, Value: bson.D{{Key: "$toLower", Value: "$user_game_name"}}},
+			{Key: nicknameSortKey, Value: bson.D{{Key: "$toLower", Value: displayNameExpr()}}},
 		}}},
 		// An approved application the game never saw is not a player yet: it
 		// stays out of the roster until it has stats or the code is entered.
@@ -257,6 +260,7 @@ func buildListPlayersPipeline(
 					{Key: "_id", Value: 0},
 					{Key: "user_id", Value: 1},
 					{Key: "nickname", Value: "$user_game_name"},
+					{Key: "user_rp_name", Value: 1},
 					{Key: "avatar", Value: 1},
 					{Key: "is_online", Value: 1},
 					{Key: "last_online", Value: 1},
@@ -266,6 +270,24 @@ func buildListPlayersPipeline(
 			}},
 		}}},
 	}
+}
+
+// displayNameExpr is the name the roster shows: the role-play character name
+// once the player sets it in game, the game name before that. Sorting on the
+// game name alone would order the page by a name the reader no longer sees.
+//
+// $toLower folds ASCII only, so a Cyrillic role-play name orders by code point
+// rather than case-insensitively. A collation would fix that and break the
+// stats join and the user_game_name indexes; see ListPlayers.
+func displayNameExpr() bson.D {
+	return bson.D{{Key: "$cond", Value: bson.A{
+		bson.D{{Key: "$ne", Value: bson.A{
+			bson.D{{Key: "$ifNull", Value: bson.A{"$user_rp_name", ""}}},
+			"",
+		}}},
+		"$user_rp_name",
+		"$user_game_name",
+	}}}
 }
 
 // skipFor is the number of rows the requested page leaves behind. Page numbers

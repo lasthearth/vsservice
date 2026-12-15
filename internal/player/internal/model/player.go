@@ -13,7 +13,10 @@ type Player struct {
 	UserId       string
 	UserName     string
 	UserGameName string
-	Avatar       *Avatar
+	// UserRpName is the role-play character name, empty until the player sets
+	// it in game. Only the game writes it; the site reads it.
+	UserRpName string
+	Avatar     *Avatar
 
 	// Nickname change tracking
 	PreviousNickname      string

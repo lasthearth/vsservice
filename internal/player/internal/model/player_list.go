@@ -39,8 +39,11 @@ type PlayerListFilter struct {
 // PlayerListItem is one roster row. Hours and LastOnline are the same numbers
 // the leaderboard shows, summed over the player's stats documents.
 type PlayerListItem struct {
-	UserId      string
-	Nickname    string
+	UserId   string
+	Nickname string
+	// UserRpName is the role-play character name the roster shows instead of
+	// Nickname; empty until the player sets it in game.
+	UserRpName  string
 	Avatar      *Avatar
 	IsOnline    bool
 	LastOnline  *time.Time

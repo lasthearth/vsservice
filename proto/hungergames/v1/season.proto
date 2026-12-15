@@ -58,6 +58,9 @@ message SeasonResultEntry {
   int32 kills = 5;
   int32 rank = 6;
   int64 reward_coins = 7;
+  // Role-play character name, empty until the player sets it in game.
+  // Clients fall back to player_name when this is empty.
+  string user_rp_name = 8;
 }
 
 message GetSeasonLeaderboardResponse {
