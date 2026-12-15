@@ -166,10 +166,18 @@ func (s *Service) GetSeasonLeaderboard(ctx context.Context, req *hgv1.GetSeasonL
 		return nil, status.Error(codes.Internal, "failed to list season results")
 	}
 
+	playerIDs := lo.Map(results, func(r *model.SeasonResult, _ int) string {
+		return r.PlayerID
+	})
+	rpNames := s.rpNameMap(ctx, l, playerIDs)
+	entries := lo.Map(results, func(r *model.SeasonResult, _ int) *hgv1.SeasonResultEntry {
+		entry := toSeasonResultProto(r)
+		entry.UserRpName = rpNames[r.PlayerID]
+		return entry
+	})
+
 	return &hgv1.GetSeasonLeaderboardResponse{
-		Entries: lo.Map(results, func(r *model.SeasonResult, _ int) *hgv1.SeasonResultEntry {
-			return toSeasonResultProto(r)
-		}),
+		Entries: entries,
 	}, nil
 }
 
@@ -198,15 +206,15 @@ func (s *Service) GetPlayerStats(ctx context.Context, req *hgv1.GetPlayerStatsRe
 			l.Error("failed to get player stats", zap.Error(err))
 			return nil, status.Error(codes.Internal, "failed to get player stats")
 		}
-		return &hgv1.GetPlayerStatsResponse{
-			Stats: &hgv1.SeasonResultEntry{
-				PlayerId:   st.PlayerID,
-				PlayerName: st.PlayerName,
-				Elo:        int32(st.Elo),
-				Wins:       int32(st.Wins),
-				Kills:      int32(st.Kills),
-			},
-		}, nil
+		stats := &hgv1.SeasonResultEntry{
+			PlayerId:   st.PlayerID,
+			PlayerName: st.PlayerName,
+			Elo:        int32(st.Elo),
+			Wins:       int32(st.Wins),
+			Kills:      int32(st.Kills),
+		}
+		stats.UserRpName = s.rpNameMap(ctx, l, []string{st.PlayerID})[st.PlayerID]
+		return &hgv1.GetPlayerStatsResponse{Stats: stats}, nil
 	}
 
 	// Ended season: look in archived results
@@ -219,7 +227,9 @@ func (s *Service) GetPlayerStats(ctx context.Context, req *hgv1.GetPlayerStatsRe
 		return nil, status.Error(codes.Internal, "failed to get player stats")
 	}
 
-	return &hgv1.GetPlayerStatsResponse{Stats: toSeasonResultProto(result)}, nil
+	stats := toSeasonResultProto(result)
+	stats.UserRpName = s.rpNameMap(ctx, l, []string{result.PlayerID})[result.PlayerID]
+	return &hgv1.GetPlayerStatsResponse{Stats: stats}, nil
 }
 
 func toSeasonProto(s *model.Season) *hgv1.SeasonInfo {

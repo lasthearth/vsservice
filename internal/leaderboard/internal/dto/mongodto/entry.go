@@ -7,6 +7,9 @@ type Entry struct {
 	TotalHours  float64 `bson:"total_hours"`
 	TotalDeaths int     `bson:"total_deaths"`
 	TotalKills  int     `bson:"total_kills"`
+	// UserRpName is the role-play character name, joined from the player
+	// document; empty until the player sets it in game.
+	UserRpName string `bson:"user_rp_name"`
 	// UserId is joined from verification_requests by user_game_name.
 	UserId string `bson:"user_id"`
 	// LastOnline is the latest last_online mark across the player's stats

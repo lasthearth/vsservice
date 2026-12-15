@@ -25,11 +25,17 @@ func (s *Service) ListLeaderboard(ctx context.Context, req *hgv1.ListLeaderboard
 		return nil, status.Error(codes.Internal, "failed to list leaderboard")
 	}
 
+	playerIDs := lo.Map(entries, func(e *model.PlayerStats, _ int) string {
+		return e.PlayerID
+	})
+	rpNames := s.rpNameMap(ctx, l, playerIDs)
+
 	return &hgv1.ListLeaderboardResponse{
 		Entries: lo.Map(entries, func(e *model.PlayerStats, i int) *hgv1.LeaderboardEntry {
 			return &hgv1.LeaderboardEntry{
 				PlayerId:   e.PlayerID,
 				PlayerName: e.PlayerName,
+				UserRpName: rpNames[e.PlayerID],
 				Elo:        int32(e.Elo),
 				Wins:       int32(e.Wins),
 				Kills:      int32(e.Kills),

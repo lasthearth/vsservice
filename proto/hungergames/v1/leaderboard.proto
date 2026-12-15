@@ -9,6 +9,9 @@ message LeaderboardEntry {
   int32 wins = 4;
   int32 kills = 5;
   int32 rank = 6;
+  // Role-play character name, empty until the player sets it in game.
+  // Clients fall back to player_name when this is empty.
+  string user_rp_name = 7;
 }
 
 message ListLeaderboardRequest {

@@ -10,10 +10,13 @@ import (
 
 type Player struct {
 	mongox.Model `bson:",inline"`
-	UserId       string  `bson:"user_id"`
-	UserName     string  `bson:"user_name"`
-	UserGameName string  `bson:"user_game_name"`
-	Avatar       *Avatar `bson:"avatar"`
+	UserId       string `bson:"user_id"`
+	UserName     string `bson:"user_name"`
+	UserGameName string `bson:"user_game_name"`
+	// UserRpName is the role-play character name the player sets in game. It
+	// is absent until they do, so the site falls back to UserGameName.
+	UserRpName string  `bson:"user_rp_name"`
+	Avatar     *Avatar `bson:"avatar"`
 
 	IsOnline bool `bson:"is_online"`
 

@@ -37,6 +37,9 @@ message AdminGetPlayerBalanceResponse {
   string player_id = 1;
   string player_name = 2;
   int64 coins = 3;
+  // Role-play character name, empty until the player sets it in game.
+  // Clients fall back to player_name when this is empty.
+  string user_rp_name = 4;
 }
 
 message ListWalletsRequest {
@@ -53,4 +56,7 @@ message WalletBalance {
   string player_id = 1;
   string player_name = 2;
   int64 coins = 3;
+  // Role-play character name, empty until the player sets it in game.
+  // Clients fall back to player_name when this is empty.
+  string user_rp_name = 4;
 }

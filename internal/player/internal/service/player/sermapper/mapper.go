@@ -38,6 +38,7 @@ func (c *MapperImpl) ToPlayerListItemProto(source model.PlayerListItem) *v1.Play
 	userv1PlayerListItem.Nickname = source.Nickname
 	userv1PlayerListItem.Avatar = c.ToImageProto(source.Avatar)
 	userv1PlayerListItem.IsOnline = source.IsOnline
+	userv1PlayerListItem.UserRpName = source.UserRpName
 	userv1PlayerListItem.LastOnline = goverter.TimePtrToTimestamp(source.LastOnline)
 	userv1PlayerListItem.HoursPlayed = source.HoursPlayed
 	userv1PlayerListItem.About = source.About
@@ -61,6 +62,7 @@ func (c *MapperImpl) ToUserProto(source model.Player) *v1.User {
 	userv1User.UserName = source.UserName
 	userv1User.PreviousNickname = source.PreviousNickname
 	userv1User.IsOnline = source.IsOnline
+	userv1User.UserRpName = source.UserRpName
 	userv1User.About = source.About
 	userv1User.AboutUpdatedAt = goverter.TimePtrToTimestamp(source.AboutUpdatedAt)
 	return &userv1User

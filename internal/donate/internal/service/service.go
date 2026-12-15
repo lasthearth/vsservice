@@ -317,6 +317,8 @@ func (s *Service) DeleteShopItem(ctx context.Context, req *donatev1.DeleteShopIt
 }
 
 func (s *Service) Refund(ctx context.Context, req *donatev1.RefundRequest) (*donatev1.RefundResponse, error) {
+	l := s.log.With(zap.String("method", "Refund"))
+
 	purchase, err := s.purchases.Refund(ctx, req.GetPurchaseId(), req.GetReason())
 	if err != nil {
 		if isDomainError(err, codes.NotFound) {
@@ -356,7 +358,7 @@ func (s *Service) Refund(ctx context.Context, req *donatev1.RefundRequest) (*don
 		).
 		Info("purchase refunded")
 
-	return &donatev1.RefundResponse{Purchase: s.mapper.ToPurchaseProto(purchase)}, nil
+	return &donatev1.RefundResponse{Purchase: s.purchaseProto(ctx, l, purchase)}, nil
 }
 
 func (s *Service) ListTransactions(ctx context.Context, req *donatev1.ListTransactionsRequest) (*donatev1.ListTransactionsResponse, error) {
@@ -381,7 +383,7 @@ func (s *Service) AdminListPendingPurchases(ctx context.Context, req *donatev1.A
 	}
 
 	return &donatev1.AdminListPendingPurchasesResponse{
-		Purchases:     s.mapper.ToPurchasesProto(purchases),
+		Purchases:     s.purchasesProto(ctx, l, purchases),
 		NextPageToken: next,
 	}, nil
 }
@@ -396,12 +398,14 @@ func (s *Service) AdminListAllPurchases(ctx context.Context, req *donatev1.Admin
 	}
 
 	return &donatev1.AdminListAllPurchasesResponse{
-		Purchases:     s.mapper.ToPurchasesProto(purchases),
+		Purchases:     s.purchasesProto(ctx, l, purchases),
 		NextPageToken: next,
 	}, nil
 }
 
 func (s *Service) MarkPurchaseIssued(ctx context.Context, req *donatev1.MarkPurchaseIssuedRequest) (*donatev1.MarkPurchaseIssuedResponse, error) {
+	l := s.log.With(zap.String("method", "MarkPurchaseIssued"))
+
 	adminID, err := interceptor.GetUserID(ctx)
 	if err != nil {
 		return nil, status.Error(codes.Unauthenticated, err.Error())
@@ -438,7 +442,7 @@ func (s *Service) MarkPurchaseIssued(ctx context.Context, req *donatev1.MarkPurc
 		Field(zap.String("item_id", purchase.ItemID)).
 		Info("purchase issued")
 
-	return &donatev1.MarkPurchaseIssuedResponse{Purchase: s.mapper.ToPurchaseProto(purchase)}, nil
+	return &donatev1.MarkPurchaseIssuedResponse{Purchase: s.purchaseProto(ctx, l, purchase)}, nil
 }
 
 func (s *Service) AdminListPurchases(ctx context.Context, req *donatev1.AdminListPurchasesRequest) (*donatev1.AdminListPurchasesResponse, error) {
@@ -450,26 +454,27 @@ func (s *Service) AdminListPurchases(ctx context.Context, req *donatev1.AdminLis
 		return nil, status.Error(codes.Internal, "failed to list purchases")
 	}
 
-	return &donatev1.AdminListPurchasesResponse{Purchases: s.mapper.ToPurchasesProto(purchases)}, nil
+	return &donatev1.AdminListPurchasesResponse{Purchases: s.purchasesProto(ctx, l, purchases)}, nil
 }
 
 func (s *Service) AdminGetPlayerBalance(ctx context.Context, req *donatev1.AdminGetPlayerBalanceRequest) (*donatev1.AdminGetPlayerBalanceResponse, error) {
 	l := s.log.With(zap.String("method", "AdminGetPlayerBalance"), zap.String("player_id", req.GetPlayerId()))
 
+	response := &donatev1.AdminGetPlayerBalanceResponse{PlayerId: req.GetPlayerId()}
 	wallet, err := s.repo.GetWalletByPlayerID(ctx, req.GetPlayerId())
 	if err != nil {
 		if isDomainError(err, codes.NotFound) {
-			return &donatev1.AdminGetPlayerBalanceResponse{PlayerId: req.GetPlayerId(), Coins: 0}, nil
+			response.UserRpName = s.rpNameMap(ctx, l, []string{req.GetPlayerId()})[req.GetPlayerId()]
+			return response, nil
 		}
 		l.Error("failed to get balance", zap.Error(err))
 		return nil, status.Error(codes.Internal, "failed to get balance")
 	}
 
-	return &donatev1.AdminGetPlayerBalanceResponse{
-		PlayerId:   wallet.PlayerID,
-		PlayerName: wallet.PlayerName,
-		Coins:      wallet.Coins,
-	}, nil
+	response.PlayerName = wallet.PlayerName
+	response.Coins = wallet.Coins
+	response.UserRpName = s.rpNameMap(ctx, l, []string{wallet.PlayerID})[wallet.PlayerID]
+	return response, nil
 }
 
 func (s *Service) GetMyBalance(ctx context.Context, _ *donatev1.GetMyBalanceRequest) (*donatev1.GetMyBalanceResponse, error) {
@@ -621,6 +626,8 @@ func firstNonEmpty(values ...string) string {
 }
 
 func (s *Service) BuyItem(ctx context.Context, req *donatev1.BuyItemRequest) (*donatev1.BuyItemResponse, error) {
+	l := s.log.With(zap.String("method", "BuyItem"))
+
 	playerID, err := interceptor.GetUserID(ctx)
 	if err != nil {
 		return nil, status.Error(codes.Unauthenticated, err.Error())
@@ -678,7 +685,7 @@ func (s *Service) BuyItem(ctx context.Context, req *donatev1.BuyItemRequest) (*d
 		).
 		Info("purchase completed")
 
-	return &donatev1.BuyItemResponse{Purchase: s.mapper.ToPurchaseProto(purchase)}, nil
+	return &donatev1.BuyItemResponse{Purchase: s.purchaseProto(ctx, l, purchase)}, nil
 }
 
 func (s *Service) ListMyPurchases(ctx context.Context, _ *donatev1.ListMyPurchasesRequest) (*donatev1.ListMyPurchasesResponse, error) {
@@ -695,7 +702,7 @@ func (s *Service) ListMyPurchases(ctx context.Context, _ *donatev1.ListMyPurchas
 		return nil, status.Error(codes.Internal, "failed to list purchases")
 	}
 
-	return &donatev1.ListMyPurchasesResponse{Purchases: s.mapper.ToPurchasesProto(purchases)}, nil
+	return &donatev1.ListMyPurchasesResponse{Purchases: s.purchasesProto(ctx, l, purchases)}, nil
 }
 
 func (s *Service) ListWallets(ctx context.Context, req *donatev1.ListWalletsRequest) (*donatev1.ListWalletsResponse, error) {
@@ -708,7 +715,7 @@ func (s *Service) ListWallets(ctx context.Context, req *donatev1.ListWalletsRequ
 	}
 
 	return &donatev1.ListWalletsResponse{
-		Wallets:       s.mapper.ToWalletBalancesProto(wallets),
+		Wallets:       s.walletBalancesProto(ctx, l, wallets),
 		NextPageToken: next,
 	}, nil
 }

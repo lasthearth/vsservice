@@ -87,8 +87,13 @@ func TestListPlayersPipelineEscapesTheQuery(t *testing.T) {
 	}
 
 	ors, ok := match["$or"].(bson.A)
-	if !ok || len(ors) != 2 {
-		t.Fatalf("$or = %v, want two nickname conditions", match["$or"])
+	if !ok || len(ors) != 3 {
+		t.Fatalf("$or = %v, want game name, RP name and previous nickname conditions", match["$or"])
+	}
+	// The RP name is searchable because it is the name the roster shows: a
+	// query that only matched the hidden game name would find nobody.
+	searchable := map[string]bool{
+		"user_game_name": true, "user_rp_name": true, "previous_nickname": true,
 	}
 
 	escaped := regexsafe.Escape("ве.*т")
@@ -101,7 +106,10 @@ func TestListPlayersPipelineEscapesTheQuery(t *testing.T) {
 		if !ok || len(condition) != 1 {
 			t.Fatalf("nickname condition = %v, want one field", raw)
 		}
-		for _, value := range condition {
+		for name, value := range condition {
+			if !searchable[name] {
+				t.Errorf("$or searches %q, want a shown or a previous name", name)
+			}
 			pattern, ok := value.(bson.M)
 			if !ok {
 				t.Fatalf("pattern = %T, want bson.M", value)
@@ -407,11 +415,39 @@ func TestListPlayersPipelineProjectsTheRosterFields(t *testing.T) {
 	}
 
 	for _, key := range []string{
-		"user_id", "nickname", "avatar", "is_online", "last_online", "hours_played", "about",
+		"user_id", "nickname", "user_rp_name", "avatar", "is_online", "last_online", "hours_played", "about",
 	} {
 		if _, ok := getField(projection, key); !ok {
 			t.Errorf("projection has no %q", key)
 		}
+	}
+}
+
+// TestListPlayersPipelineSortsByTheShownName pins the order to the name the
+// reader sees: the role-play name once the player sets it, the game name
+// before that. Sorting by the game name alone would order the page by a name
+// the roster no longer displays.
+func TestListPlayersPipelineSortsByTheShownName(t *testing.T) {
+	pipeline := buildListPlayersPipeline(
+		model.PlayerListFilter{Sort: model.PlayerSortNickname}, 1, 24, fixedNow)
+
+	addFields := stageDoc(t, pipeline, "$addFields")
+	raw := getValue(t, addFields, nicknameSortKey)
+	key, ok := raw.(bson.D)
+	if !ok || len(key) != 1 || key[0].Key != "$toLower" {
+		t.Fatalf("nickname sort key = %v, want a lowercased display name", raw)
+	}
+
+	cond, ok := key[0].Value.(bson.D)
+	if !ok || len(cond) != 1 || cond[0].Key != "$cond" {
+		t.Fatalf("display name = %v, want a $cond over the RP name", key[0].Value)
+	}
+	branches, ok := cond[0].Value.(bson.A)
+	if !ok || len(branches) != 3 {
+		t.Fatalf("$cond = %v, want condition, RP name, game name", cond[0].Value)
+	}
+	if branches[1] != "$user_rp_name" || branches[2] != "$user_game_name" {
+		t.Errorf("display name = %v then %v, want RP name then game name", branches[1], branches[2])
 	}
 }
 

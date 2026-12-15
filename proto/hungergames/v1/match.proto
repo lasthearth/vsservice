@@ -12,6 +12,9 @@ message PlayerMatchResult {
   int32 place = 3 [(google.api.field_behavior) = REQUIRED];
   // Kills scored during the match
   int32 kills = 4;
+  // Role-play character name, empty until the player sets it in game.
+  // Clients fall back to player_name when this is empty.
+  string user_rp_name = 5;
 }
 
 message RecordMatchRequest {

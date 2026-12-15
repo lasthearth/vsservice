@@ -27,7 +27,9 @@ type Mapper interface {
 	ToShopItemProto(*model.ShopItem) *donatev1.ShopItem
 	ToShopItemsProto([]*model.ShopItem) []*donatev1.ShopItem
 
-	// goverter:ignore state sizeCache unknownFields
+	// UserRpName lives on verification_requests, not on the stored purchase;
+	// Service resolves it after mapping instead of adding it to the write model.
+	// goverter:ignore state sizeCache unknownFields UserRpName
 	// goverter:map PlayerID PlayerId
 	// goverter:map ItemID ItemId
 	// goverter:map Status Status | github.com/lasthearth/vsservice/internal/donate/internal/goverter:PurchaseStatusToString
@@ -42,7 +44,9 @@ type Mapper interface {
 	ToTransactionProto(*model.Transaction) *donatev1.Transaction
 	ToTransactionsProto([]*model.Transaction) []*donatev1.Transaction
 
-	// goverter:ignore state sizeCache unknownFields
+	// UserRpName is joined from verification_requests by Service, in one batch
+	// for wallet lists.
+	// goverter:ignore state sizeCache unknownFields UserRpName
 	// goverter:map PlayerID PlayerId
 	ToWalletBalanceProto(*model.Wallet) *donatev1.WalletBalance
 	ToWalletBalancesProto([]*model.Wallet) []*donatev1.WalletBalance
